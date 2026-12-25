@@ -137,7 +137,9 @@ h1 { margin: 0; max-width: 12ch; font-family: Georgia, "Times New Roman", serif;
 .celebration-orbit span { font-size: 2rem; color: var(--coral); }
 @keyframes orbit-pop { from { opacity:0; transform:scale(.7) rotate(-20deg); } to { opacity:1; transform:scale(1) rotate(0); } }
 
-.sheet-backdrop { position: fixed; z-index: 40; inset: 0; display: grid; align-items: end; background: rgba(23,32,51,.3); backdrop-filter: blur(4px); }
+dialog.sheet-backdrop::backdrop { background: transparent; }
+dialog.sheet-backdrop:not([open]) { display: none; }
+.sheet-backdrop { margin: 0; border: 0; padding: 0; color: inherit; width: 100%; height: 100%; max-width: none; max-height: none; position: fixed; z-index: 40; inset: 0; display: grid; align-items: end; background: rgba(23,32,51,.3); backdrop-filter: blur(4px); }
 .sheet { max-height: 92dvh; overflow: auto; padding: 0 20px max(22px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--cloud); box-shadow: 0 -24px 70px rgba(23,32,51,.22); animation: sheet-in 240ms ease backwards; }
 /* The sheet scrolls, so its title and its primary action have to stay put — a Save button parked below the fold with no visible scrollbar reads as a missing button. */
 /* Full-bleed to the sheet edges, in the sheet's own colour: an inset patch leaves side gaps that

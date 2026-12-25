@@ -11,6 +11,12 @@
 
 A mobile-first, private PWA for recurring tasks, one-time plans, goals, gym progress, photo memories, streaks, focus, meditation, and reflection. Includes offline IndexedDB sync and ambient environment lighting.
 
+## Try the browser demo
+
+Open **Mind sweep**, write one task per line and select **Plant**. Reload the page to check your list. Press Escape to dismiss a dialog and return to its launcher. The demo uses your device's calendar day and browser storage. Clearing site data removes your demo entries. Use sample data for testing. The public build uses the demo client and does not provide a cloud backup.
+
+Run `npm ci`, `npm test -- --run` and `npm run build` to check the web app. On Node 25, set `NODE_OPTIONS=--no-experimental-webstorage` for the test process so jsdom supplies browser storage. The tests cover local dates, keyboard dialog naming and overlapping queue replays in a single tab. Separate tabs can still sync independently.
+
 ## Highlights
 
 - Daily, weekly, monthly, and one-time tasks with calendar and progress views

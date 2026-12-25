@@ -49,3 +49,22 @@ test('Daily Moment capture queues its record first and retains a failed proof', 
 function mutation(id: string): QueuedMutation {
   return { id, method: 'POST', path: '/tasks', body: { title: id }, createdAt: `2026-08-09T00:00:0${id === 'first' ? 1 : 2}Z` };
 }
+
+test('two simultaneous sync attempts only send each queued edit once', async () => {
+  await enqueue(mutation('first'));
+  await enqueue(mutation('second'));
+  const sent: string[] = [];
+  const send = async (item: QueuedMutation) => { sent.push(item.id); };
+  await Promise.all([flushQueue(send), flushQueue(send)]);
+  expect(sent).toEqual(['first', 'second']);
+  expect(await queuedMutations()).toEqual([]);
+});
+
+test('a failed sync can be retried with the original edit intact', async () => {
+  await enqueue(mutation('first'));
+  await expect(flushQueue(async () => { throw new Error('offline'); })).rejects.toThrow('offline');
+  const retry = vi.fn();
+  await flushQueue(retry);
+  expect(retry).toHaveBeenCalledTimes(1);
+  expect(await queuedMutations()).toEqual([]);
+});

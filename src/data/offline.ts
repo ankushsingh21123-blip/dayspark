@@ -64,7 +64,19 @@ export async function queuedMutations(): Promise<QueuedMutation[]> {
   return items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.createdAt.localeCompare(b.createdAt));
 }
 
-export async function flushQueue(sender: (mutation: QueuedMutation) => Promise<unknown>): Promise<void> {
+// Reconnect and a manual sync can overlap in the same tab. Read the queue
+// after the previous pass so edits added mid-sync are picked up in order.
+let syncing: Promise<void> | undefined;
+
+export function flushQueue(sender: (mutation: QueuedMutation) => Promise<unknown>): Promise<void> {
+  const pass = (syncing ?? Promise.resolve()).then(() => sendPending(sender)).finally(() => {
+    if (syncing === pass) syncing = undefined;
+  });
+  syncing = pass;
+  return pass;
+}
+
+async function sendPending(sender: (mutation: QueuedMutation) => Promise<unknown>): Promise<void> {
   for (const mutation of await queuedMutations()) {
     await sender(mutation);
     const db = await openDatabase();

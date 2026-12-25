@@ -2,10 +2,12 @@ import type { Snapshot, User, Task, TaskCompletion, Goal, Milestone, ProgressEnt
 import type { DaySparkClient, Session, ProofOwnerType } from './api';
 import type { QueuedMutation } from './offline';
 
+import { dateKey } from '../domain/schedule';
+
 const STORAGE_KEY = 'dayspark-demo-data-v2';
 
 function todayString(): string {
-  return new Date().toISOString().slice(0, 10);
+  return dateKey(new Date());
 }
 
 function defaultUser(): User {
